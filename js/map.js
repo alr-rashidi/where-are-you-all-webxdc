@@ -104,25 +104,106 @@ class MapRenderer {
     });
 
     // Touch Events (Mobile & Tablet)
+    let isPinching = false;
+    let pinchStartDist = 0;
+    let pinchStartViewBox = { ...this.viewBox };
+    let pinchStartMid = { x: 0, y: 0 };
+
+    const touchDistance = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    const touchMidpoint = (t1, t2) => ({
+      x: (t1.clientX + t2.clientX) / 2,
+      y: (t1.clientY + t2.clientY) / 2
+    });
+
+    const startPinch = (t1, t2) => {
+      isPinching = true;
+      isDragging = false;
+      hasMoved = false;
+      downTarget = null;
+      pinchStartDist = touchDistance(t1, t2) || 1;
+      pinchStartViewBox = { ...this.viewBox };
+      pinchStartMid = touchMidpoint(t1, t2);
+    };
+
+    const onPinchMove = (t1, t2) => {
+      const dist = touchDistance(t1, t2);
+      if (!dist) return;
+      const rect = this.svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const factor = pinchStartDist / dist;
+      const newW = Math.max(80, Math.min(3000, pinchStartViewBox.w * factor));
+      const newH = Math.max(50, Math.min(2000, pinchStartViewBox.h * factor));
+
+      // Anchor zoom at the initial midpoint, and follow midpoint movement for panning.
+      const startMidRelX = (pinchStartMid.x - rect.left) / rect.width;
+      const startMidRelY = (pinchStartMid.y - rect.top) / rect.height;
+      const curMid = touchMidpoint(t1, t2);
+      const midRelX = (curMid.x - rect.left) / rect.width;
+      const midRelY = (curMid.y - rect.top) / rect.height;
+
+      this.viewBox.w = newW;
+      this.viewBox.h = newH;
+      this.viewBox.x = pinchStartViewBox.x + (pinchStartViewBox.w - newW) * startMidRelX - (midRelX - startMidRelX) * newW;
+      this.viewBox.y = pinchStartViewBox.y + (pinchStartViewBox.h - newH) * startMidRelY - (midRelY - startMidRelY) * newH;
+      this.updateViewBox();
+    };
+
     this.svg.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        startPinch(e.touches[0], e.touches[1]);
+      } else if (e.touches.length === 1 && !isPinching) {
         const touch = e.touches[0];
         onPointerDown(touch.clientX, touch.clientY, e.target);
       }
-    }, { passive: true });
+    }, { passive: false });
 
-    window.addEventListener('touchmove', (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
+    this.svg.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        if (!isPinching) startPinch(e.touches[0], e.touches[1]);
+        onPinchMove(e.touches[0], e.touches[1]);
+        return;
+      }
+      if (isPinching || !isDragging || e.touches.length !== 1) return;
       const touch = e.touches[0];
       onPointerMove(touch.clientX, touch.clientY);
-    }, { passive: true });
+    }, { passive: false });
 
-    window.addEventListener('touchend', (e) => {
-      if (isDragging) {
+    const onTouchEnd = (e) => {
+      if (isPinching) {
+        e.preventDefault();
+        if (e.touches.length < 2) {
+          isPinching = false;
+          // If one finger remains, continue as a drag from its current position.
+          if (e.touches.length === 1) {
+            const touch = e.touches[0];
+            onPointerDown(touch.clientX, touch.clientY, null);
+          }
+        }
+        return;
+      }
+      if (isDragging && e.touches.length === 0) {
         const touch = e.changedTouches[0];
         onPointerUp(touch ? touch.clientX : 0, touch ? touch.clientY : 0);
       }
-    });
+    };
+
+    this.svg.addEventListener('touchend', onTouchEnd, { passive: false });
+    this.svg.addEventListener('touchcancel', (e) => {
+      isPinching = false;
+      isDragging = false;
+      hasMoved = false;
+      downTarget = null;
+      if (e.touches.length === 0) {
+        onTouchEnd(e);
+      }
+    }, { passive: false });
+
+    // Prevent browser page pinch-zoom (iOS Safari gesture events) over the map.
+    this.container.addEventListener('gesturestart', (e) => e.preventDefault());
+    this.container.addEventListener('gesturechange', (e) => e.preventDefault());
 
     // Wheel zoom
     this.svg.addEventListener('wheel', (e) => {
