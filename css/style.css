@@ -534,9 +534,9 @@ svg.world-map-svg {
 }
 
 .zoom-btn {
-  width: 36px;
-  height: 36px;
-  font-size: 18px;
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
   font-weight: 900;
   background: var(--inner-bg);
   color: var(--text-main);
