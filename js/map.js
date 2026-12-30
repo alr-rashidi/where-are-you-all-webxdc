@@ -49,6 +49,8 @@ class MapRenderer {
       startViewBox = { ...this.viewBox };
     };
 
+    let dragAxis = null; // 'x' | 'y' | null — decided on first touch move
+
     const onPointerMove = (clientX, clientY) => {
       if (!isDragging) return;
       const dxScreen = clientX - startPoint.x;
@@ -117,6 +119,7 @@ class MapRenderer {
 
     const startPinch = (t1, t2) => {
       isPinching = true;
+      dragAxis = null;
       isDragging = false;
       hasMoved = false;
       downTarget = null;
@@ -155,6 +158,7 @@ class MapRenderer {
         startPinch(e.touches[0], e.touches[1]);
       } else if (e.touches.length === 1 && !isPinching) {
         const touch = e.touches[0];
+        dragAxis = null;
         onPointerDown(touch.clientX, touch.clientY, e.target);
       }
     }, { passive: false });
@@ -168,6 +172,21 @@ class MapRenderer {
       }
       if (isPinching || !isDragging || e.touches.length !== 1) return;
       const touch = e.touches[0];
+      if (!dragAxis) {
+        const ax = Math.abs(touch.clientX - startPoint.x);
+        const ay = Math.abs(touch.clientY - startPoint.y);
+        if (ax < DRAG_THRESHOLD && ay < DRAG_THRESHOLD) return;
+        // Vertical swipe scrolls the page; horizontal swipe pans the map.
+        dragAxis = ay >= ax ? 'y' : 'x';
+        if (dragAxis === 'y') {
+          isDragging = false;
+          hasMoved = false;
+          downTarget = null;
+          return;
+        }
+        e.preventDefault();
+      }
+      if (dragAxis === 'x') e.preventDefault();
       onPointerMove(touch.clientX, touch.clientY);
     }, { passive: false });
 
@@ -249,6 +268,10 @@ class MapRenderer {
       const parts = mapData.viewBox.split(' ').map(Number);
       this.baseViewBox = { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
       this.viewBox = { ...this.baseViewBox };
+      // Match the box aspect ratio to the map so the map fills the box.
+      if (this.container && parts[2] > 0 && parts[3] > 0) {
+        this.container.style.aspectRatio = `${parts[2]} / ${parts[3]}`;
+      }
       this.updateViewBox();
     }
 
