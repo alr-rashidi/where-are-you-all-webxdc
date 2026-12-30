@@ -854,12 +854,22 @@
     const regionId = appState.selectedRegion.id;
     const regionName = appState.selectedRegion.name;
 
+    // Remember the previous vote before it is overwritten.
+    const prevLocation = appState.myLocation;
     appState.myLocation = regionId;
     localStorage.setItem(`my_loc_${appState.config?.iso || 'global'}`, regionId);
 
-    // Calculate updated total participants for summary
+    // Calculate updated total participants for summary.
+    // A changed vote moves one participant: subtract the old region first.
     const tempCounts = { ...appState.counts };
-    tempCounts[regionId] = (tempCounts[regionId] || 0) + 1;
+    if (prevLocation && prevLocation !== regionId) {
+      const left = (tempCounts[prevLocation] || 0) - 1;
+      if (left > 0) tempCounts[prevLocation] = left;
+      else delete tempCounts[prevLocation];
+    }
+    if (prevLocation !== regionId) {
+      tempCounts[regionId] = (tempCounts[regionId] || 0) + 1;
+    }
     const totalParticipants = Object.values(tempCounts).reduce((a, b) => a + b, 0);
 
     // Immediately deselect from map renderer and reset selectedRegion
