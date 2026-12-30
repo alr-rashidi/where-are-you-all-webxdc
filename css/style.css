@@ -48,6 +48,11 @@
   user-select: none;
 }
 
+button,
+.search-result-item {
+  min-height: 44px;
+}
+
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-color);
@@ -180,6 +185,12 @@ body {
   padding: 6px 12px;
   font-size: 14px;
   box-shadow: var(--shadow-hard-sm);
+}
+
+#theme-toggle-btn {
+  height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .neo-input {
