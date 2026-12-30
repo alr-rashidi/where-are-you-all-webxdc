@@ -178,7 +178,7 @@ body {
 
 .neo-btn-sm {
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 14px;
   box-shadow: var(--shadow-hard-sm);
 }
 
@@ -202,7 +202,7 @@ body {
 
 .neo-badge {
   display: inline-block;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 900;
   text-transform: uppercase;
   padding: 4px 8px;
@@ -247,7 +247,7 @@ body {
   color: var(--text-main);
   border: var(--border-mid);
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 2px 2px 0px var(--border-color);
@@ -451,7 +451,7 @@ svg.world-map-svg {
 /* Map Region Styling */
 .map-region {
   fill: light-dark(#fdfefe, #4d6182);
-  stroke: light-dark(#d8eefe, #0a101a);
+  stroke: light-dark(#111111, #0a101a);
   stroke-width: 0.5;
   transition: fill 0.15s ease, stroke-width 0.15s ease;
 }
@@ -514,7 +514,7 @@ svg.world-map-svg {
   background: light-dark(#111111, #1e1e24);
   color: #ffffff;
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   border: 2px solid light-dark(#ffffff, #000000);
   box-shadow: 3px 3px 0px #000000;
@@ -633,7 +633,7 @@ svg.world-map-svg {
   color: #111111;
   border: var(--border-mid);
   font-weight: 900;
-  font-size: 11px;
+  font-size: 14px;
   margin-right: 10px;
   flex-shrink: 0;
 }
@@ -644,7 +644,7 @@ svg.world-map-svg {
   padding: 3px 8px;
   border-radius: 2px;
   border: 1px solid var(--border-color);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
 }
