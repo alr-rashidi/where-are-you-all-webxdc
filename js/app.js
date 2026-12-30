@@ -878,7 +878,7 @@
         regionName: regionName,
         timestamp: Date.now()
       },
-      summary: `${totalParticipants} Participants`,
+      summary: `${totalParticipants} ${totalParticipants === 1 ? 'Participant' : 'Participants'}`,
     }, '');
 
     showToast(`Your location was recorded: ${regionName}`);
@@ -968,7 +968,7 @@
     const entries = Object.entries(appState.counts).sort((a, b) => b[1] - a[1]);
     const total = entries.reduce((acc, cur) => acc + cur[1], 0);
 
-    if (totalVotesEl) totalVotesEl.textContent = `${total} Participants`;
+    if (totalVotesEl) totalVotesEl.textContent = `${total} ${total === 1 ? 'Participant' : 'Participants'}`;
 
     if (entries.length === 0) {
       list.innerHTML = `<div class="neo-card" style="text-align:center; color: var(--text-muted); font-weight:700;">No votes yet. Click a region to vote!</div>`;
